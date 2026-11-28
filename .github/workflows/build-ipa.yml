@@ -36,9 +36,10 @@ jobs:
         run: |
           echo "Danh sách các phiên bản Xcode có trên máy ảo:"
           ls -d /Applications/Xcode*
-          # Ưu tiên chọn Xcode 16 để tương thích với project format 77 của XcodeGen
+          # Ưu tiên Xcode 16.4 (khớp iOS 18.5 runtime 22F77) hoặc dùng Xcode mặc định (/Applications/Xcode.app).
+          # Tránh chọn Xcode_16.app (16.0) vì macos-15 không còn iOS 18.0 simulator runtime.
           SELECTED=""
-          for xcode in /Applications/Xcode_16*.app /Applications/Xcode.app; do
+          for xcode in /Applications/Xcode_16.4*.app /Applications/Xcode.app; do
             if [ -d "$xcode" ]; then
               SELECTED="$xcode"
               break
@@ -49,7 +50,10 @@ jobs:
             echo "==> Đang kích hoạt: $SELECTED"
             sudo xcode-select -s "$SELECTED"
           fi
+          sudo xcodebuild -runFirstLaunch || true
+          xcrun simctl list > /dev/null 2>&1 || true
           xcodebuild -version
+          xcrun simctl runtime list || true
 
       - name: Generate Xcode Project with XcodeGen
         run: |
@@ -61,8 +65,9 @@ jobs:
       - name: Build iOS Application (.app)
         run: |
           cd ios
+          rm -rf ../build
           mkdir -p ../build
-          xcodebuild build \
+          xcodebuild clean build \
             -project AutoTLS.xcodeproj \
             -scheme AutoTLS \
             -configuration Release \
