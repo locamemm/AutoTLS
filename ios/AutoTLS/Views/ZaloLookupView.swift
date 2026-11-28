@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct ZaloLookupView: View {
     @ObservedObject var viewModel: TelesaleViewModel

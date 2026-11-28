@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct ZaloContactRowView: View {
     let contact: Contact
@@ -133,3 +136,4 @@ struct ZaloContactRowView: View {
         }
     }
 }
+

@@ -26,7 +26,7 @@ permissions:
 jobs:
   build-ipa:
     name: Build AutoTLS IPA
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: Checkout Repository
